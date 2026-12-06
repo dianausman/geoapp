@@ -1,0 +1,49 @@
+name: Deploy geologická PWA na GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stáhnout repozitář
+        uses: actions/checkout@v4
+
+      - name: Připravit soubory webu
+        run: |
+          mkdir -p dist
+          cp index.html app.js styles.css manifest.webmanifest service-worker.js jszip.min.js JSZip.LICENSE.txt apple-touch-icon.png favicon.png icon-192.png icon-512.png dist/
+
+      - name: Nastavit GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Nahrát web k publikaci
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Publikovat stránku
+        id: deployment
+        uses: actions/deploy-pages@v4
