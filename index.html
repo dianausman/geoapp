@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#172722">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Jádro">
+  <meta name="description" content="Terénní fotodokumentace vrtného jádra s exportem do Wordu.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css?v=4">
+  <title>Jádro — fotodokumentace vrtu</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Jádro, začátek">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36"><path d="M7 7h22v6H7zM7 15h22v6H7zM7 23h22v6H7z"/><path d="M11 10h14M11 18h14M11 26h14" class="mark-line"/></svg>
+        </span>
+        <span class="brand-copy"><strong>Jádro</strong><small>TERÉNNÍ ZÁPISNÍK</small></span>
+      </a>
+      <div class="topbar-tools">
+        <span class="status-pill"><i class="status-dot"></i><span id="connectionText">Offline připraveno</span></span>
+        <button class="icon-button help-button" id="helpBtn" type="button" aria-label="Nápověda" title="Jak aplikace funguje">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.2 1.6c-.9.9-1.9 1.2-1.9 2.7M12 17h.01"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="record-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-rule"></span> FOTODOKUMENTACE VRTNÉHO JÁDRA</p>
+          <h1>Nový terénní záznam</h1>
+          <p class="intro">Vyfoťte žlaby, zkontrolujte pořadí a stáhněte hotový protokol ve Wordu.</p>
+        </div>
+        <button class="text-button new-session" id="newSessionBtn" type="button" title="Vymazat aktuální záznam a začít znovu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0 2 5.3M20 4v7h-7"/></svg>
+          Nový záznam
+        </button>
+      </section>
+
+      <section class="project-card" aria-label="Údaje o vrtu">
+        <div class="project-card-head">
+          <div class="project-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 20h16M7 20V7h10v13M9 7V4h6v3M9 11h6M9 15h6"/></svg>
+          </div>
+          <div class="project-title">
+            <span class="eyebrow">ZAKÁZKA A VRT</span>
+            <strong id="projectSummary">Nová zakázka</strong>
+          </div>
+          <span class="depth-chip"><span class="depth-chip-icon">↧</span><span id="depthSummary">0,0 m</span></span>
+          <button class="collapse-button" id="toggleDetails" type="button" aria-expanded="true" aria-controls="projectFields">Údaje <span class="chevron">⌃</span></button>
+        </div>
+        <div class="project-fields" id="projectFields">
+          <label class="field field-project">
+            <span>Název zakázky</span>
+            <input id="projectInput" type="text" autocomplete="organization" maxlength="120" placeholder="Název zakázky">
+          </label>
+          <label class="field field-borehole">
+            <span>Číslo vrtu</span>
+            <input id="boreholeInput" type="text" autocomplete="off" maxlength="32" placeholder="Číslo vrtu">
+          </label>
+          <label class="field field-geologist">
+            <span>Dokumentující geolog</span>
+            <input id="geologistInput" type="text" autocomplete="name" maxlength="80" placeholder="Jméno a příjmení">
+          </label>
+          <label class="field field-date">
+            <span>Datum focení</span>
+            <div class="date-input-wrap">
+              <input id="dateInput" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd.mm.rrrr" aria-describedby="dateHint">
+              <button class="calendar-button" id="datePickerBtn" type="button" aria-label="Vybrat datum z kalendáře" title="Vybrat datum z kalendáře">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7 3v4M17 3v4M4 9h16M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/></svg>
+              </button>
+              <input class="native-date-input" id="nativeDateInput" type="date" tabindex="-1" aria-label="Datum z kalendáře">
+            </div>
+            <small class="date-hint" id="dateHint">Den. měsíc. rok</small>
+          </label>
+        </div>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="capture-card" aria-label="Fotoaparát">
+          <div class="section-head capture-head">
+            <div><span class="eyebrow">01 / ZÁBĚR</span><h2>Fotoaparát</h2></div>
+            <div class="lane-picker">
+              <label for="laneCount">Žlaby v záběru</label>
+              <select id="laneCount" aria-label="Počet žlabů v záběru">
+                <option value="1">1 žlab</option><option value="2">2 žlaby</option><option value="3" selected>3 žlaby</option>
+                <option value="4">4 žlaby</option><option value="5">5 žlabů</option><option value="6">6 žlabů</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="camera-frame" id="cameraFrame">
+            <video id="cameraVideo" playsinline muted aria-label="Náhled fotoaparátu"></video>
+            <canvas id="captureCanvas" hidden></canvas>
+            <div class="camera-empty" id="cameraEmpty">
+              <div class="viewfinder-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><path d="M7 15h8l3-4h12l3 4h8v23H7z"/><circle cx="24" cy="26" r="7"/><path d="M12 20h2"/></svg>
+              </div>
+              <strong>Připravte žlaby do záběru</strong>
+              <span>Spusťte kameru nebo vyberte fotografii z galerie.</span>
+            </div>
+            <div class="frame-shade"></div>
+            <div class="grid-overlay" id="gridOverlay" aria-hidden="true"></div>
+            <div class="camera-top-label"><span class="rec-dot"></span><span id="cameraLabel">PŘIPRAVENO K FOCENÍ</span></div>
+            <div class="camera-bottom-label"><span class="level-badge" id="currentLevelBadge">0,0</span><span>OD HLOUBKY</span><span class="bottom-label-line"></span><span class="level-badge" id="nextLevelBadge">3,0</span></div>
+            <button class="expand-frame" id="toggleGrid" type="button" aria-label="Zobrazit nebo skrýt mřížku" title="Přepnout mřížku">
+              <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+            </button>
+          </div>
+
+          <div class="capture-footer">
+            <label class="overflow-toggle"><input type="checkbox" id="overflowToggle"><span class="toggle-ui"></span><span>Jádro přesahuje žlab</span><button type="button" class="info-mini" id="overflowInfo" aria-label="Informace o přesahu" title="Záběr může zachytit jádro přesahující okraj žlabu.">i</button></label>
+            <div class="capture-actions">
+              <button class="button button-secondary gallery-button" id="galleryBtn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 3-4 5.5 6"/></svg>
+                Galerie
+              </button>
+              <button class="button button-primary" id="cameraBtn" type="button">
+                <span class="shutter-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.4"/></svg></span>
+                <span id="cameraButtonText">Spustit kameru</span>
+              </button>
+              <input id="photoInput" type="file" accept="image/*" capture="environment" multiple hidden>
+            </div>
+          </div>
+          <div class="camera-hint"><span class="hint-icon">✦</span> Držte telefon nad žlaby. Přesahující kusy jádra nechte celé v záběru.</div>
+        </section>
+
+        <section class="log-card" aria-label="Pořízené fotografie">
+          <div class="section-head log-head">
+            <div><span class="eyebrow">02 / POŘADÍ</span><h2>Záběry <span class="count-badge" id="shotCount">0</span></h2></div>
+          </div>
+          <div class="shot-list" id="shotList">
+            <div class="empty-state" id="emptyState">
+              <div class="empty-stack" aria-hidden="true"><span></span><span></span><span></span></div>
+              <strong>Zatím bez fotografií</strong>
+              <p>Pořiďte první záběr nebo vyberte fotky z galerie. Hloubka se dopočítá podle pořadí a počtu žlabů.</p>
+            </div>
+          </div>
+          <div class="log-summary" id="logSummary" hidden>
+            <div class="summary-stack" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div><strong id="summaryDepth">0 žlabů</strong><small>Hloubka se přepočítává automaticky</small></div>
+            <span class="summary-end" id="summaryEnd">0,0 m</span>
+          </div>
+          <div class="log-footnote"><span>↕</span> Pořadí lze upravit šipkami u každého záběru.</div>
+        </section>
+      </div>
+
+      <section class="export-strip">
+        <div class="export-copy">
+          <span class="export-file-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 12h6M9 16h6"/></svg></span>
+          <div><strong>Hotová fotodokumentace</strong><span>Word · údaje o zakázce, hloubka a fotografie</span></div>
+        </div>
+        <div class="export-action">
+          <span class="export-status" id="exportStatus">Přidejte alespoň jeden záběr</span>
+          <button class="button button-export" id="exportBtn" type="button" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 19h14"/></svg>
+            Exportovat do Wordu
+          </button>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <span>Jádro <span class="footer-dot">·</span> Záznam zůstává uložený v tomto zařízení</span>
+        <span class="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Fotografie se nikam neodesílají</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="editorModal" hidden>
+    <section class="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+      <header class="modal-header">
+        <div><span class="eyebrow">ÚPRAVA SNÍMKU</span><h2 id="editorTitle">Zkontrolovat fotografii</h2></div>
+        <button class="icon-button" id="closeEditor" type="button" aria-label="Zavřít úpravu">×</button>
+      </header>
+      <p class="modal-instructions">Tažením vyberte oblast ořezu. Fotku můžete otočit a upravit počet žlabů.</p>
+      <div class="editor-canvas-wrap" id="editorCanvasWrap"><canvas id="editorCanvas" aria-label="Výběr oblasti ořezu"></canvas></div>
+      <div class="editor-toolbar">
+        <div class="edit-tools">
+          <button class="button button-secondary" id="rotateLeft" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H4v4M4 9a8 8 0 1 1-1 7"/></svg>Otočit vlevo</button>
+          <button class="button button-secondary" id="rotateRight" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h4v4m0 0A8 8 0 1 0 21 16"/></svg>Otočit vpravo</button>
+          <button class="text-button reset-crop" id="resetCrop" type="button">Zrušit ořez</button>
+        </div>
+        <div class="editor-lanes">
+          <label for="editorLaneCount">Žlaby</label>
+          <select id="editorLaneCount">
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
+          </select>
+          <label class="editor-overflow"><input type="checkbox" id="editorOverflow"> Přesahuje</label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="button button-secondary" id="cancelEditor" type="button">Zrušit</button>
+        <button class="button button-primary save-photo" id="savePhoto" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg>Uložit záběr</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="jszip.min.js"></script>
+  <script src="app.js?v=5"></script>
+</body>
+</html>
+
+
+
+
+
+

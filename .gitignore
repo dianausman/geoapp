@@ -1,0 +1,9 @@
+/assets/
+/dist/
+/work/
+/node_modules/
+/vendor/
+/.~lock*
+/README.md
+/server.cjs
+/start.ps1
